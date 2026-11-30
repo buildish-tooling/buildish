@@ -196,6 +196,14 @@ recorded release commit, so the target keeps matching that release after
 pages, such as license and notice files. Link to site pages with relative
 Markdown links instead.
 
+Use `kind="source-file"` only for content that differs between releases, such
+as license inventories, notices or version-specific configuration. Link
+project-wide policy, such as contribution guidelines, the code of conduct or the
+security policy, with a plain Markdown link to the development branch, for
+example `https://github.com/<org>/<repo>/blob/main/CONTRIBUTING.md`. Readers of
+older release docs should see the current policy, not the policy as it was at
+that release.
+
 `path` is relative to the repository root. It must not start with `/` or
 contain empty, `.` or `..` segments, backslashes, `?` or `#`; invalid paths fail
 the build. The repository and ref come from the page's source provenance, not
