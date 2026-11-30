@@ -74,12 +74,11 @@ repository settings in hugo.yaml.
   {{- end -}}
 {{- end -}}
 
-{{- $viewURL := "" -}}
-{{- if and $supportedRepository $sourcePath $viewRef -}}
-  {{- $escapedSourcePath := partial "buildish-url-path-escape.html" $sourcePath -}}
-  {{- $escapedViewRef := partial "buildish-url-path-escape.html" $viewRef -}}
-  {{- $viewURL = printf "%s/blob/%s/%s" $supportedRepository $escapedViewRef $escapedSourcePath -}}
-{{- end -}}
+{{- $viewURL := partial "buildish-repository-blob-url.html" (dict
+  "repository" $supportedRepository
+  "ref" $viewRef
+  "path" $sourcePath
+) -}}
 {{- $editURL := "" -}}
 {{- $newPageURL := "" -}}
 {{- if and $supportedRepository $sourcePath $editRef -}}
@@ -95,6 +94,7 @@ repository settings in hugo.yaml.
 {{- return (dict
   "repository" $supportedRepository
   "sourcePath" $sourcePath
+  "viewRef" $viewRef
   "viewURL" $viewURL
   "editURL" $editURL
   "newPageURL" $newPageURL

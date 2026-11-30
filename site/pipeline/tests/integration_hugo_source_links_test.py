@@ -219,6 +219,98 @@ class HugoSourceLinksIntegrationTest(unittest.TestCase):
             self.assertNotEqual(0, result.returncode)
             self.assertIn("found no published release", result.stdout + result.stderr)
 
+    def test_component_link_source_file_uses_page_source_ref(self) -> None:
+        temp_root = SOURCE_REPO_ROOT / "site/build/tests"
+        temp_root.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=temp_root) as temp_dir:
+            fixture = Path(temp_dir)
+            write_text(fixture, "hugo.yaml", "baseURL: https://example.test/\n")
+            write_text(fixture, "layouts/_default/single.html", "{{ .Content }}")
+            write_text(fixture, "data/routes.json", json.dumps({"items": []}))
+            for folder, name in (
+                ("partials", "buildish-component-context.html"),
+                ("partials", "buildish-link-appearance-class.html"),
+                ("partials", "buildish-page-source-context.html"),
+                ("partials", "buildish-repository-blob-url.html"),
+                ("partials", "buildish-url-path-escape.html"),
+                ("shortcodes", "buildish-component-link.html"),
+            ):
+                target = fixture / "layouts" / folder / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(PARTIALS_ROOT.parent / folder / name, target)
+            repository = "https://github.com/example/component"
+            commit = "b4542a195705c13c3806ca34fed8e821bedc20c8"
+
+            def page(source: dict[str, str] | None, body: str) -> str:
+                metadata: dict[str, object] = {"component": {"slug": "test"}}
+                if source is not None:
+                    metadata["page"] = {"source": source}
+                return "---\n" + json.dumps({"pipeline": metadata}) + "\n---\n" + body
+
+            def build() -> subprocess.CompletedProcess[str]:
+                shutil.rmtree(fixture / "public", ignore_errors=True)
+                return subprocess.run(  # noqa: S603 - fixed Hugo invocation in a disposable fixture
+                    [
+                        HUGO,
+                        "--source",
+                        str(fixture),
+                        "--destination",
+                        str(fixture / "public"),
+                    ],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+
+            link = '{{< buildish-component-link kind="source-file" path="legal/a b/NOTICE" >}}'
+            released = {"key": "test", "path": "docs/_index.md", "repository": repository, "viewRef": commit}
+            development = dict(released, viewRef="main", editRef="main")
+            write_text(fixture, "content/released.md", page(released, link))
+            write_text(fixture, "content/development.md", page(development, link))
+            write_text(
+                fixture,
+                "content/optional.md",
+                page(
+                    None,
+                    'Before{{< buildish-component-link kind="source-file" path="LICENSE" optional="true" >}}After',
+                ),
+            )
+            result = build()
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            released_html = (fixture / "public/released/index.html").read_text()
+            self.assertIn(
+                f'href="{repository}/blob/{commit}/legal/a%20b/NOTICE" target="_blank" rel="noopener">legal/a b/NOTICE</a>',
+                released_html,
+            )
+            development_html = (fixture / "public/development/index.html").read_text()
+            self.assertIn(f'href="{repository}/blob/main/legal/a%20b/NOTICE"', development_html)
+            optional_html = (fixture / "public/optional/index.html").read_text()
+            self.assertIn("Before", optional_html)
+            self.assertIn("After", optional_html)
+            self.assertNotIn("<a", optional_html)
+
+            (fixture / "content/optional.md").unlink()
+            for name, source, path, message in (
+                ("missing-provenance", None, "LICENSE", "could not resolve target"),
+                ("missing-path", released, "", "requires a path"),
+                ("absolute", released, "/LICENSE", "normalized repository-relative path"),
+                ("parent", released, "legal/../LICENSE", "normalized repository-relative path"),
+                ("empty-segment", released, "legal//LICENSE", "normalized repository-relative path"),
+                ("trailing-slash", released, "legal/", "normalized repository-relative path"),
+                ("backslash", released, "legal\\\\LICENSE", "normalized repository-relative path"),
+                ("query", released, "LICENSE?plain=1", "normalized repository-relative path"),
+                ("fragment", released, "LICENSE#L1", "normalized repository-relative path"),
+            ):
+                with self.subTest(name=name):
+                    write_text(
+                        fixture,
+                        "content/invalid.md",
+                        page(source, f'{{{{< buildish-component-link kind="source-file" path="{path}" >}}}}'),
+                    )
+                    result = build()
+                    self.assertNotEqual(0, result.returncode, result.stdout)
+                    self.assertIn(message, result.stdout + result.stderr)
+
     def test_release_banners_link_to_line_and_stable_updates(self) -> None:
         temp_root = SOURCE_REPO_ROOT / "site/build/tests"
         temp_root.mkdir(parents=True, exist_ok=True)
@@ -354,6 +446,7 @@ class HugoSourceLinksIntegrationTest(unittest.TestCase):
             )
             for partial_name in (
                 "buildish-page-source-context.html",
+                "buildish-repository-blob-url.html",
                 "buildish-url-path-escape.html",
                 "page-meta-links.html",
             ):

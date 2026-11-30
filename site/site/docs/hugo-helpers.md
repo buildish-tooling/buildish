@@ -37,7 +37,8 @@ link checker.
 
 Use `buildish-component-link` when the target is generated from component or
 release metadata. Examples are the current component overview page, development
-docs, release docs, and the source repository URL.
+docs, release docs, the source repository URL, and a repository file at the
+page's source ref.
 
 Do not use a generated component link for an ordinary sibling page such as
 `getting-started/`. Write the link in Markdown and wrap it with
@@ -180,11 +181,37 @@ Link to the component source repository:
 If the repository URL is missing, `kind="source"` behaves as optional by default
 and emits no link.
 
+### Repository file link
+
+Link to a file in the page's source repository, at the ref the page was rendered
+from:
+
+```md
+{{</* buildish-component-link kind="source-file" path="legal/github/NOTICE" label="notices" */>}}
+```
+
+Development docs link to the development branch. Release docs link to the
+recorded release commit, so the target keeps matching that release after
+`main` changes. Use this for repository files that do not publish as site
+pages, such as license and notice files. Link to site pages with relative
+Markdown links instead.
+
+`path` is relative to the repository root. It must not start with `/` or
+contain empty, `.` or `..` segments, backslashes, `?` or `#`; invalid paths fail
+the build. The repository and ref come from the page's source provenance, not
+from the component repository used by `kind="source"`, and only HTTPS
+github.com repositories are supported. If the page has no supported source
+provenance, the build fails unless `optional="true"` is set.
+
+The default label is the path. The site-pipeline source link checker does not
+check that the file exists at that ref.
+
 ### Attributes
 
 | Attribute | Required | Default | Description |
 | --- | --- | --- | --- |
-| `kind` | no | `docs` | Link target kind. Supported values are `overview`, `development`, `docs`, `release`, and `source`. |
+| `kind` | no | `docs` | Link target kind. Supported values are `overview`, `development`, `docs`, `release`, `source`, and `source-file`. |
+| `path` | for `source-file` | empty | Repository-relative file path for `kind="source-file"`. |
 | `label` | no | depends on `kind` | Link text. Overrides the default label. |
 | `appearance` | no | `link` | Visual style. See shared appearance values above. |
 | `optional` | no | `false` | If `true`, emit nothing when the target cannot be resolved. |

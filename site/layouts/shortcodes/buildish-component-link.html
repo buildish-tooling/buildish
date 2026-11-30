@@ -17,8 +17,9 @@ limitations under the License.
 Render a generated component-aware link.
 
 Use this when the target is owned by site-pipeline metadata: component overview,
-development docs, release docs, or source repository. Use buildish-button when
-the page author knows the exact authored relative link target.
+development docs, release docs, source repository, or a repository file at the
+page's source ref. Use buildish-button when the page author knows the exact
+authored relative link target.
 */}}
 
 {{/* Resolve the current staged component context. */}}
@@ -116,6 +117,36 @@ the page author knows the exact authored relative link target.
 {{- else if eq $kind "source" -}}
   {{- with index $componentContext "repositoryPath" }}{{ $href = . }}{{ end -}}
   {{- $label = "Source repository" -}}
+  {{- $external = true -}}
+{{- else if eq $kind "source-file" -}}
+  {{- /* Link a repository file at the ref the current page was rendered from:
+       the release commit for release docs, the development branch otherwise.
+       The repository comes from the page's source provenance, not from the
+       component repository used by kind="source". */ -}}
+  {{- $filePath := "" -}}
+  {{- with .Get "path" }}{{ $filePath = printf "%v" . }}{{ end -}}
+  {{- if not $filePath -}}
+    {{- errorf "%q shortcode on %s requires a path for kind %q" .Name .Page.RelPermalink $kind -}}
+  {{- end -}}
+  {{- $invalidPath := or
+    (hasPrefix $filePath "/")
+    (strings.Contains $filePath "\\")
+    (strings.Contains $filePath "?")
+    (strings.Contains $filePath "#")
+  -}}
+  {{- range split $filePath "/" -}}
+    {{- if in (slice "" "." "..") . }}{{ $invalidPath = true }}{{ end -}}
+  {{- end -}}
+  {{- if $invalidPath -}}
+    {{- errorf "%q shortcode on %s requires a normalized repository-relative path, got %q" .Name .Page.RelPermalink $filePath -}}
+  {{- end -}}
+  {{- $sourceContext := partial "buildish-page-source-context.html" .Page -}}
+  {{- $href = partial "buildish-repository-blob-url.html" (dict
+    "repository" (index $sourceContext "repository")
+    "ref" (index $sourceContext "viewRef")
+    "path" $filePath
+  ) -}}
+  {{- $label = $filePath -}}
   {{- $external = true -}}
 {{- else -}}
   {{- errorf "%q shortcode on %s does not support kind %q" .Name .Page.RelPermalink $kind -}}
