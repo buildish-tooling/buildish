@@ -147,7 +147,7 @@ serve-local: sanity-check hugo-check docsy-check vendor-assets ## Serve the full
 	events_file="$$(mktemp '$(WATCH_EVENTS_TEMPLATE)')"; \
 	$(MAKE) --silent --no-print-directory pipeline-watch-local SITE_PIPELINE_ARGS="$(SITE_PIPELINE_READY_ARGS) --unstable-events-output $$events_file $(SITE_PIPELINE_ARGS)" & \
 	watch_pid=$$!; \
-	$(WAIT_FOR_WATCH_READY) --events-file "$$events_file" --pid "$$watch_pid" --timeout $(WATCH_READY_TIMEOUT_SECONDS); \
+	$(WAIT_FOR_WATCH_READY) --events-file "$$events_file" --pid "$$watch_pid" --timeout $(WATCH_READY_TIMEOUT_SECONDS) --failure-hint "Run make -C $(CURDIR) site-check-local to print the site-pipeline diagnostics."; \
 	$(DOCSY_ENV); $(HUGO) server --source . --config hugo.yaml --baseURL http://127.0.0.1:$(PORT)/ --bind $(HUGO_SERVER_BIND) --port $(PORT) --disableFastRender --noBuildLock --renderToMemory
 
 clean: sanity-check ## Remove generated pipeline and renderer output.

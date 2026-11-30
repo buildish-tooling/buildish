@@ -29,9 +29,11 @@ SCRIPT_PATH = Path(__file__).resolve().parents[2] / "scripts" / "wait_for_watch_
 
 
 class WaitForWatchReadyTest(unittest.TestCase):
-    def run_helper(self, events_file: Path, pid: int, timeout: float = 1.0) -> subprocess.CompletedProcess[str]:
+    def run_helper(
+        self, events_file: Path, pid: int, timeout: float = 1.0, extra_args: tuple[str, ...] = ()
+    ) -> subprocess.CompletedProcess[str]:
         return subprocess.run(  # noqa: S603 - fixed local script invocation owned by this test
-            [sys.executable, str(SCRIPT_PATH), "--events-file", str(events_file), "--pid", str(pid), "--timeout", str(timeout)],
+            [sys.executable, str(SCRIPT_PATH), "--events-file", str(events_file), "--pid", str(pid), "--timeout", str(timeout), *extra_args],
             text=True,
             capture_output=True,
             check=False,
@@ -100,6 +102,33 @@ class WaitForWatchReadyTest(unittest.TestCase):
                 process.wait(timeout=5)
         self.assertEqual(1, result.returncode)
         self.assertIn("unusable stage", result.stderr)
+
+    def test_prints_failure_hint_for_unusable_cycle_failure(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            events_file = Path(temp_dir) / "events.jsonl"
+            process = self.spawn_sleeping_python(5.0)
+            events_file.write_text(json.dumps({"event": "cycle-failed", "stageUsable": False}) + "\n", encoding="utf-8")
+            try:
+                result = self.run_helper(events_file, process.pid, timeout=1.0, extra_args=("--failure-hint", "Run make site-check."))
+            finally:
+                process.terminate()
+                process.wait(timeout=5)
+        self.assertEqual(1, result.returncode)
+        self.assertIn("Run make site-check.", result.stderr)
+
+    def test_timeout_names_override_variable(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            events_file = Path(temp_dir) / "events.jsonl"
+            process = self.spawn_sleeping_python(5.0)
+            try:
+                result = self.run_helper(events_file, process.pid, timeout=0.2, extra_args=("--failure-hint", "unused hint"))
+            finally:
+                process.terminate()
+                process.wait(timeout=5)
+        self.assertEqual(1, result.returncode)
+        self.assertIn("Timed out after 0.2s", result.stderr)
+        self.assertIn("WATCH_READY_TIMEOUT_SECONDS=<seconds>", result.stderr)
+        self.assertNotIn("unused hint", result.stderr)
 
 
 if __name__ == "__main__":

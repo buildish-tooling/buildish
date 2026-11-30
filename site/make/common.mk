@@ -18,7 +18,7 @@ NVM_DIR ?= $(HOME)/.nvm
 SITE_PIPELINE_PROFILE ?= local
 UV ?= uv
 PYTHON ?= python3
-WATCH_READY_TIMEOUT_SECONDS ?= 20
+WATCH_READY_TIMEOUT_SECONDS ?= 120
 WAIT_FOR_WATCH_READY ?= scripts/wait_for_watch_ready.py
 SITE_PIPELINE_READY_ARGS ?= --unstable-events jsonl
 # Keep transient watch event files under build/ so serve workflows do not leave
@@ -36,7 +36,10 @@ DOCSY_ENV = \
 	if [ -s "$$NVM_DIR/nvm.sh" ]; then \
 		. "$$NVM_DIR/nvm.sh"; \
 		if [ -f .nvmrc ]; then \
-			nvm use --silent >/dev/null; \
+			nvm use --silent >/dev/null || { \
+				echo "Error: nvm cannot use Node.js $$(cat .nvmrc) from $(CURDIR)/.nvmrc. If it is not installed, run nvm install in $(CURDIR)." >&2; \
+				exit 1; \
+			}; \
 		fi; \
 	fi; \
 	export PATH="$(NODE_MODULES_DIR)/.bin:$$PATH"

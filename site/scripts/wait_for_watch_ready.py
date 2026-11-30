@@ -57,11 +57,19 @@ def _iter_new_lines(handle, *, remainder: str) -> tuple[list[str], str]:
     return [line.rstrip("\r\n") for line in lines], ""
 
 
+def _fail(message: str, hint: str | None) -> int:
+    print(message, file=sys.stderr)
+    if hint:
+        print(hint, file=sys.stderr)
+    return 1
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--events-file", required=True)
     parser.add_argument("--pid", required=True, type=int)
-    parser.add_argument("--timeout", type=float, default=20.0)
+    parser.add_argument("--timeout", type=float, default=120.0)
+    parser.add_argument("--failure-hint", help="Printed when watch fails or exits before becoming ready.")
     args = parser.parse_args()
 
     events_path = Path(args.events_file)
@@ -84,14 +92,14 @@ def main() -> int:
                 if event.get("event") == "ready":
                     return 0
                 if event.get("event") == "cycle-failed" and event.get("stageUsable") is False:
-                    print("site-pipeline watch reported an unusable stage before becoming ready.", file=sys.stderr)
-                    return 1
+                    return _fail("site-pipeline watch reported an unusable stage before becoming ready.", args.failure_hint)
         if not _pid_is_running(args.pid):
-            print("site-pipeline watch exited before emitting a ready event.", file=sys.stderr)
-            return 1
+            return _fail("site-pipeline watch exited before emitting a ready event.", args.failure_hint)
         time.sleep(0.05)
-    print(f"Timed out after {args.timeout:.1f}s waiting for site-pipeline watch to emit ready.", file=sys.stderr)
-    return 1
+    return _fail(
+        f"Timed out after {args.timeout:.1f}s waiting for site-pipeline watch to emit ready.",
+        "The initial watch cycle may need longer; set WATCH_READY_TIMEOUT_SECONDS=<seconds> to wait longer.",
+    )
 
 
 if __name__ == "__main__":

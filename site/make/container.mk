@@ -204,6 +204,9 @@ CONTAINER_STAGE_WATCH_SCRIPT = \
 	$(SITE_PIPELINE) watch --profile '$(SITE_PIPELINE_PROFILE)' --workspace-root $(CONTAINER_SITE_PIPELINE_WORKSPACE_ARG) --catalog $(CONTAINER_SITE_PIPELINE_CATALOG_ARG) $(SITE_PIPELINE_ARGS); \
 	printf "==> [container-stage-watch] stage watch exited\\n"
 
+# Keep this free of single quotes: container scripts run as bash -c '...'.
+CONTAINER_SERVE_FAILURE_HINT = Run make -C $(CURDIR) site-check to print the site-pipeline diagnostics. If $(SITE_PIPELINE_CONTAINER_IMAGE) was rebuilt, first run make -C $(CURDIR) container-image to refresh $(CONTAINER_IMAGE).
+
 CONTAINER_SERVE_SCRIPT = \
 	$(CONTAINER_PREPARE_SITE_ENV); \
 	make vendor-assets; \
@@ -215,7 +218,7 @@ CONTAINER_SERVE_SCRIPT = \
 	printf "==> [container-serve] running site-pipeline watch on %s:%s\n" "0.0.0.0" "$(PORT)"; \
 	$(SITE_PIPELINE) watch --profile '$(SITE_PIPELINE_PROFILE)' --workspace-root $(CONTAINER_SITE_PIPELINE_WORKSPACE_ARG) --catalog $(CONTAINER_SITE_PIPELINE_CATALOG_ARG) $(SITE_PIPELINE_READY_ARGS) --unstable-events-output "$$events_file" $(SITE_PIPELINE_ARGS) & \
 	watch_pid=$$!; \
-	$(WAIT_FOR_WATCH_READY) --events-file "$$events_file" --pid "$$watch_pid" --timeout $(WATCH_READY_TIMEOUT_SECONDS); \
+	$(WAIT_FOR_WATCH_READY) --events-file "$$events_file" --pid "$$watch_pid" --timeout $(WATCH_READY_TIMEOUT_SECONDS) --failure-hint "$(CONTAINER_SERVE_FAILURE_HINT)"; \
 	$(DOCSY_ENV); $(HUGO) server --source . --config hugo.yaml --baseURL http://127.0.0.1:$(PORT)/ --bind 0.0.0.0 --port $(PORT) --poll 700ms --disableFastRender --noBuildLock --renderToMemory; \
 	printf "==> [container-serve] serve exited\n"
 
