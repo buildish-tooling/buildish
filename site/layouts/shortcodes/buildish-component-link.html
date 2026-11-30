@@ -44,6 +44,8 @@ authored relative link target.
 {{- with .Get "appearance" }}{{ $appearance = lower (printf "%v" .) }}{{ end -}}
 {{- $optional := false -}}
 {{- with .Get "optional" }}{{ $optional = in (slice true "true" "True" "TRUE" 1 "1") . }}{{ end -}}
+{{- $code := false -}}
+{{- with .Get "code" }}{{ $code = in (slice true "true" "True" "TRUE" 1 "1") . }}{{ end -}}
 {{- $href := "" -}}
 {{- $label := "" -}}
 {{- $external := false -}}
@@ -166,5 +168,5 @@ authored relative link target.
     {{- errorf "%q shortcode could not resolve target kind=%q on %s" .Name $kind .Page.RelPermalink -}}
   {{- end -}}
 {{- else -}}
-  <a{{ with $class }} class="{{ . }}"{{ end }} href="{{ $href }}"{{ if $external }} target="_blank" rel="noopener"{{ end }}>{{ $label }}</a>
+  <a{{ with $class }} class="{{ . }}"{{ end }} href="{{ $href }}"{{ if $external }} target="_blank" rel="noopener"{{ end }}>{{ if $code }}<code>{{ $label }}</code>{{ else }}{{ $label }}{{ end }}</a>
 {{- end -}}

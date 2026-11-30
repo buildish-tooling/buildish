@@ -214,6 +214,17 @@ provenance, the build fails unless `optional="true"` is set.
 The default label is the path. The site-pipeline source link checker does not
 check that the file exists at that ref.
 
+Labels are plain text, so Markdown code spans in `label` are not rendered. Set
+`code="true"` to render the label as inline code, for example for file names in
+a table:
+
+```md
+{{</* buildish-component-link kind="source-file" path="release-config.yaml" code="true" */>}}
+```
+
+A directory path also works; GitHub redirects the generated `blob` URL to the
+directory's `tree` view.
+
 ### Attributes
 
 | Attribute | Required | Default | Description |
@@ -221,6 +232,7 @@ check that the file exists at that ref.
 | `kind` | no | `docs` | Link target kind. Supported values are `overview`, `development`, `docs`, `release`, `source`, and `source-file`. |
 | `path` | for `source-file` | empty | Repository-relative file path for `kind="source-file"`. |
 | `label` | no | depends on `kind` | Link text. Overrides the default label. |
+| `code` | no | `false` | If `true`, render the link text as inline code. |
 | `appearance` | no | `link` | Visual style. See shared appearance values above. |
 | `optional` | no | `false` | If `true`, emit nothing when the target cannot be resolved. |
 | `version` | for some `release` links | `latest` | Release version selector. Use an exact version such as `1.2.3` or `latest`. |

@@ -266,7 +266,15 @@ class HugoSourceLinksIntegrationTest(unittest.TestCase):
             released = {"key": "test", "path": "docs/_index.md", "repository": repository, "viewRef": commit}
             development = dict(released, viewRef="main", editRef="main")
             write_text(fixture, "content/released.md", page(released, link))
-            write_text(fixture, "content/development.md", page(development, link))
+            write_text(
+                fixture,
+                "content/development.md",
+                page(
+                    development,
+                    link
+                    + '\n{{< buildish-component-link kind="source-file" path="release-notes" label="release-notes/" code="true" >}}',
+                ),
+            )
             write_text(
                 fixture,
                 "content/optional.md",
@@ -284,6 +292,10 @@ class HugoSourceLinksIntegrationTest(unittest.TestCase):
             )
             development_html = (fixture / "public/development/index.html").read_text()
             self.assertIn(f'href="{repository}/blob/main/legal/a%20b/NOTICE"', development_html)
+            self.assertIn(
+                f'href="{repository}/blob/main/release-notes" target="_blank" rel="noopener"><code>release-notes/</code></a>',
+                development_html,
+            )
             optional_html = (fixture / "public/optional/index.html").read_text()
             self.assertIn("Before", optional_html)
             self.assertIn("After", optional_html)
