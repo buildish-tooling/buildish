@@ -1,0 +1,104 @@
+{{/*
+Copyright 2026 The Buildish Authors
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+*/}}
+{{- /* Layout-only: resolve the release a page belongs to, for buildish-component-release.
+
+Input: dict "page" (the page) and "fallback" ("" or "latest-stable").
+Returns a dict with "found" and the string fields "commitSha", "tag", "releaseLine",
+"publicationState" and "publishedAt"; unknown fields are empty strings.
+
+Released and candidate pages resolve their own release. Other pages, such as
+development docs, resolve nothing unless the caller explicitly asks for the
+component's latest stable release. Data files fill fields the page lacks.
+Pages staged by older pipelines carry no version.commitSha; for them, a full
+commit SHA in source.viewRef is used, which equals the release commit only
+when the docs were exported from that commit. */ -}}
+{{- $page := .page -}}
+{{- $fallback := .fallback -}}
+{{- $result := dict "found" false "commitSha" "" "tag" "" "releaseLine" "" "publicationState" "" "publishedAt" "" -}}
+{{- $componentContext := partial "buildish-component-context.html" $page -}}
+{{- $component := index $componentContext "component" -}}
+{{- $pipelinePage := dict -}}
+{{- with index $page.Params "pipeline" }}{{ with index . "page" }}{{ $pipelinePage = . }}{{ end }}{{ end -}}
+{{- $slug := "" -}}
+{{- with $component }}{{ with index . "slug" }}{{ $slug = printf "%v" . }}{{ end }}{{ end -}}
+{{- $artifactKey := "" -}}
+{{- with index $pipelinePage "artifactKey" }}{{ $artifactKey = printf "%v" . }}{{ end -}}
+{{- $version := dict -}}
+{{- with index $pipelinePage "version" }}{{ $version = . }}{{ end -}}
+{{- $kind := "" -}}
+{{- with index $version "kind" }}{{ $kind = printf "%v" . }}{{ end -}}
+{{- $shaPattern := `^([0-9a-f]{40}|[0-9a-f]{64})$` -}}
+
+{{- /* Find the data item: releases by tag or version, candidates by version or label. */ -}}
+{{- $item := dict -}}
+{{- $matchTag := "" -}}
+{{- $matchVersion := "" -}}
+{{- $items := slice -}}
+{{- if eq $kind "released" -}}
+  {{- with index $version "tag" }}{{ $matchTag = printf "%v" . }}{{ end -}}
+  {{- with index $version "label" }}{{ $matchVersion = printf "%v" . }}{{ end -}}
+  {{- with index hugo.Data "releases" }}{{ with index . "items" }}{{ $items = . }}{{ end }}{{ end -}}
+{{- else if eq $kind "candidate" -}}
+  {{- with index $version "label" }}{{ $matchVersion = printf "%v" . }}{{ end -}}
+  {{- with index hugo.Data "candidates" }}{{ with index . "items" }}{{ $items = . }}{{ end }}{{ end -}}
+{{- else if and $component (eq $fallback "latest-stable") -}}
+  {{- with index $component "artifacts" -}}
+    {{- range $artifact := . -}}
+      {{- if and (not $matchVersion) (or (not $artifactKey) (eq (printf "%v" (index $artifact "key")) $artifactKey)) -}}
+        {{- with index $artifact "latestStable" -}}
+          {{- $matchVersion = printf "%v" . -}}
+          {{- $artifactKey = printf "%v" (index $artifact "key") -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- with index hugo.Data "releases" }}{{ with index . "items" }}{{ $items = . }}{{ end }}{{ end -}}
+{{- end -}}
+{{- range $items -}}
+  {{- $sameOwner := and (eq (printf "%v" (index . "componentSlug")) $slug) (or (not $artifactKey) (eq (printf "%v" (index . "artifactKey")) $artifactKey)) -}}
+  {{- $sameRelease := or
+    (and $matchTag (eq (printf "%v" (index . "tag")) $matchTag))
+    (and $matchVersion (or (eq (printf "%v" (index . "version")) $matchVersion) (eq (printf "%v" (index . "displayVersion")) $matchVersion)))
+  -}}
+  {{- if and $sameOwner $sameRelease (not (index $item "version")) }}{{ $item = . }}{{ end -}}
+{{- end -}}
+
+{{- /* Page values first, data item second. */ -}}
+{{- if in (slice "released" "candidate") $kind -}}
+  {{- $result = merge $result (dict "found" true) -}}
+  {{- with index $version "tag" }}{{ $result = merge $result (dict "tag" (printf "%v" .)) }}{{ end -}}
+  {{- with index $version "commitSha" }}{{ $result = merge $result (dict "commitSha" (printf "%v" .)) }}{{ end -}}
+  {{- with index $version "publicationState" }}{{ $result = merge $result (dict "publicationState" (printf "%v" .)) }}{{ end -}}
+  {{- with index $version "releaseLine" }}{{ with index . "key" }}{{ $result = merge $result (dict "releaseLine" (printf "%v" .)) }}{{ end }}{{ end -}}
+{{- else if index $item "version" -}}
+  {{- $result = merge $result (dict "found" true) -}}
+{{- end -}}
+{{- if index $result "found" -}}
+  {{- range $field := slice "tag" "commitSha" "publicationState" "releaseLine" "publishedAt" -}}
+    {{- if not (index $result $field) -}}
+      {{- with index $item $field }}{{ $result = merge $result (dict $field (printf "%v" .)) }}{{ end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if and (not (index $result "commitSha")) (in (slice "released" "candidate") $kind) -}}
+    {{- with index $pipelinePage "source" -}}
+      {{- with index . "viewRef" -}}
+        {{- if findRE $shaPattern (printf "%v" .) }}{{ $result = merge $result (dict "commitSha" (printf "%v" .)) }}{{ end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if not (findRE $shaPattern (index $result "commitSha")) }}{{ $result = merge $result (dict "commitSha" "") }}{{ end -}}
+{{- end -}}
+{{- return $result -}}

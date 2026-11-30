@@ -1,0 +1,57 @@
+{{/*
+Copyright 2026 The Buildish Authors
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+*/}}
+{{- /* Page-author-facing: render one detail of the release this page belongs to.
+
+Attributes:
+- field (required): commitSha, tag, releaseLine, publicationState, publishedAt,
+  or gitHubActionsRef ("<commitSha> # <tag>").
+- fallback (optional): "latest-stable" resolves the component's latest stable
+  release on pages that do not belong to a release. Default: none.
+- placeholder (optional): text rendered when the value is unknown. Defaults to
+  a per-field placeholder such as "<release-sha>".
+
+Unknown values never fail the build; they render the placeholder. The output is
+HTML-escaped, so placeholders stay visible inside code blocks. */ -}}
+{{- $placeholders := dict
+  "commitSha" "<release-sha>"
+  "gitHubActionsRef" "<release-sha>"
+  "tag" "<release-tag>"
+  "releaseLine" "<release-line>"
+  "publicationState" "<publication-state>"
+  "publishedAt" "<published-at>"
+-}}
+{{- $field := "" -}}
+{{- with .Get "field" }}{{ $field = printf "%v" . }}{{ end -}}
+{{- if not (index $placeholders $field) -}}
+  {{- errorf "%q shortcode on %s requires field to be one of commitSha, tag, releaseLine, publicationState, publishedAt or gitHubActionsRef, got %q" .Name .Page.RelPermalink $field -}}
+{{- end -}}
+{{- $fallback := "" -}}
+{{- with .Get "fallback" }}{{ $fallback = printf "%v" . }}{{ end -}}
+{{- if not (in (slice "" "latest-stable") $fallback) -}}
+  {{- errorf "%q shortcode on %s supports only fallback=\"latest-stable\", got %q" .Name .Page.RelPermalink $fallback -}}
+{{- end -}}
+{{- $placeholder := index $placeholders $field -}}
+{{- with .Get "placeholder" }}{{ $placeholder = printf "%v" . }}{{ end -}}
+{{- $release := partial "buildish-component-release-details.html" (dict "page" .Page "fallback" $fallback) -}}
+{{- $value := "" -}}
+{{- if eq $field "gitHubActionsRef" -}}
+  {{- if and (index $release "commitSha") (index $release "tag") -}}
+    {{- $value = printf "%s # %s" (index $release "commitSha") (index $release "tag") -}}
+  {{- end -}}
+{{- else -}}
+  {{- $value = index $release $field -}}
+{{- end -}}
+{{- with $value }}{{ . }}{{ else }}{{ $placeholder }}{{ end -}}

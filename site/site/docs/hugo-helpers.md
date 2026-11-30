@@ -35,6 +35,9 @@ Use `buildish-button` when the page author knows the target page and can write a
 normal Markdown link. This keeps the target visible to the site-pipeline source
 link checker.
 
+Use `buildish-component-version` or `buildish-component-release` for release
+values in prose or code, such as a version or a pinned commit.
+
 Use `buildish-component-link` when the target is generated from component or
 release metadata. Examples are the current component overview page, development
 docs, release docs, the source repository URL, and a repository file at the
@@ -308,6 +311,47 @@ the Hugo build.
 | `heading` | no | empty | Optional heading rendered above the release list. |
 | `optional` | no | `false` | If `true`, emit nothing when no release metadata exists. |
 
+## `buildish-component-release`
+
+`buildish-component-release` renders one detail of the release the current page
+belongs to, for example a pinned GitHub Actions reference in a workflow snippet:
+
+```md
+- uses: example/action@{{</* buildish-component-release field="gitHubActionsRef" */>}}
+```
+
+On a released or candidate page this renders the release commit and tag, such as
+`8758a99a06b084baa85620510280595c4cfa4f1a # v0.8.1`. On other pages, such as
+development docs, it renders a literal placeholder such as `<release-sha>`. A
+version there would suggest the snippet matches a release when it may not.
+Missing values never fail the build; they also render the placeholder.
+
+The shortcode also works inside fenced code blocks. Its output is HTML-escaped,
+so placeholders stay visible there.
+
+| `field` | Value | Default placeholder |
+| --- | --- | --- |
+| `commitSha` | Full commit SHA the release tag resolves to | `<release-sha>` |
+| `tag` | Release tag | `<release-tag>` |
+| `releaseLine` | Release-line key | `<release-line>` |
+| `publicationState` | Publication state, such as `published` | `<publication-state>` |
+| `publishedAt` | Publication timestamp | `<published-at>` |
+| `gitHubActionsRef` | `<commitSha> # <tag>`, only when both are known | `<release-sha>` |
+
+Values come from the page's `pipeline.page.version` metadata first, then from the
+matching entry in `data/releases.json` or `data/candidates.json`. Pages staged by
+older Site Pipeline versions lack `version.commitSha`; for them a full commit SHA
+in `pipeline.page.source.viewRef` is used. That equals the release commit only
+when the docs were exported from that commit.
+
+### Attributes
+
+| Attribute | Required | Default | Description |
+| --- | --- | --- | --- |
+| `field` | yes | none | One of the fields above. Any other value fails the build. |
+| `fallback` | no | none | `latest-stable` resolves the component's latest stable release on pages that do not belong to a release. |
+| `placeholder` | no | per field | Text rendered when the value is unknown. |
+
 ## Partials
 
 Partials are implementation helpers used by layouts and shortcodes. Page authors
@@ -335,6 +379,12 @@ contains component metadata, publication paths, docs menu items, release menu
 items, repository URL, and component landing-page detection.
 
 Used by navigation layouts, sidebars, and component-aware shortcodes.
+
+### `buildish-component-release-details.html`
+
+Resolves the release a page belongs to, or the component's latest stable release
+when the caller asks for that fallback. Returns the release fields used by
+`buildish-component-release`.
 
 ### `buildish-link-appearance-class.html`
 
