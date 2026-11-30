@@ -18,8 +18,12 @@ limitations under the License.
 
 ## Supported Versions
 
-Buildish has not published a release yet. Security reports affecting the current
-development branches are welcome.
+This repository contains the Buildish website and shared project
+infrastructure. It is not released; security reports affecting its current
+development branch are welcome. Buildish components are released from their own
+repositories, each with its own `SECURITY.md`. The project-wide support and
+disclosure policy, including which component releases receive security fixes,
+is on the Buildish [Security page](https://buildish.org/community/security/).
 
 ## Reporting a Vulnerability
 
