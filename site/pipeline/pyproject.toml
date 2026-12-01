@@ -16,7 +16,7 @@ name = "buildish-site-consumer"
 version = "0.1.0"
 description = "Buildish consumer environment for the extracted site pipeline"
 authors = [{ name = "Buildish", email = "dev@buildish.org" }]
-requires-python = ">=3.13"
+requires-python = ">=3.15"
 dependencies = [
     "buildish-site-pipeline",
 ]
@@ -28,13 +28,13 @@ dev = [
 ]
 
 [tool.ruff]
-target-version = "py313"
+target-version = "py315"
 
 [tool.ruff.lint]
 select = ["F", "B", "UP", "S"]
 
 [tool.mypy]
-python_version = "3.13"
+python_version = "3.15"
 files = ["refresh_latest_snapshot.py"]
 disable_error_code = ["import-untyped"]
 warn_redundant_casts = true
@@ -43,4 +43,4 @@ warn_unused_ignores = true
 no_implicit_optional = true
 
 [tool.uv.sources]
-buildish-site-pipeline = { path = "../../../buildish-site-pipeline/dist/snapshots/buildish_site_pipeline-0.1.0+snapshot.20261117101807236163-py3-none-any.whl" }
+buildish-site-pipeline = { path = "../../../buildish-site-pipeline/dist/snapshots/buildish_site_pipeline-0.1.0+snapshot.20261201180212484250-py3-none-any.whl" }
