@@ -34,7 +34,7 @@ EXTRACTED_PIPELINE_SNAPSHOT_ROOT = (
 )
 CONSUMER_PIPELINE_ROOT = SOURCE_REPO_ROOT / "site" / "pipeline"
 CONSUMER_PIPELINE_REFRESH = CONSUMER_PIPELINE_ROOT / "refresh_latest_snapshot.py"
-CONSUMER_PIPELINE_VENV = CONSUMER_PIPELINE_ROOT / ".venv"
+CONSUMER_PIPELINE_VENV = SOURCE_REPO_ROOT / "build" / "site-pipeline-venv"
 PIPELINE_FIXTURE_IGNORE = shutil.ignore_patterns(
     ".venv",
     "__pycache__",
