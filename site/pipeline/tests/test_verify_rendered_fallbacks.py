@@ -117,7 +117,7 @@ class VerifyRenderedFallbacksTest(unittest.TestCase):
                         "jquery@4.0.0",
                         "lunr@2.3.9",
                         "mermaid@11.16.0",
-                        "github.com/google/docsy/theme@v0.16.0",
+                        "github.com/docsy/docsy/theme@v0.18.1",
                     )
                 )
                 + "\n",
@@ -227,7 +227,7 @@ class VerifyRenderedFallbacksTest(unittest.TestCase):
                         "bootstrap@5.3.8",
                         "jquery@4.0.0",
                         "lunr@2.3.9",
-                        "github.com/google/docsy/theme@v0.16.0",
+                        "github.com/docsy/docsy/theme@v0.18.1",
                     )
                 )
                 + "\n",

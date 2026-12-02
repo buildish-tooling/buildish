@@ -13,6 +13,12 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 */}}
+{{/*
+Layout-only: loads the vendored Mermaid library and renders the page's
+`.mermaid` blocks. Called from hooks/body-end.html on pages whose Mermaid
+render hook ran; Docsy's own Mermaid plugin is disabled because it loads
+Mermaid from a CDN.
+*/}}
 <script src="{{ "js/vendor/mermaid.min.js" | relURL }}"></script>
 <script>
   const mermaid = window.mermaid;
@@ -23,25 +29,7 @@ limitations under the License.
       return;
     }
 
-    var params = {{ with .Site.Params.mermaid }}{{ . | jsonify | safeJS }}{{ else }}{}{{- end }};
-
-    var norm = function (defaultConfig, params) {
-      var result = {};
-      for (const key in defaultConfig) {
-        const keyLower = key.toLowerCase();
-        if (defaultConfig.hasOwnProperty(key) && params.hasOwnProperty(keyLower)) {
-          if (typeof defaultConfig[key] === "object") {
-            result[key] = norm(defaultConfig[key], params[keyLower]);
-          } else {
-            result[key] = params[keyLower];
-          }
-        }
-      }
-      return result;
-    };
-
-    var settings = norm(mermaid.mermaidAPI.defaultConfig, params);
-    settings.startOnLoad = false;
+    var settings = { startOnLoad: false };
     if (document.documentElement.getAttribute('data-bs-theme') === 'dark') {
       settings.theme = 'dark';
     }

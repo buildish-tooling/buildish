@@ -28,27 +28,27 @@ into repository URLs while retaining Docsy's Markdown, issue, and print links.
   {{- $issueRepository := .Param "github_repo" -}}
   <div class="td-page-meta ms-2 pb-1 pt-2 mb-0">
   {{- with .AlternativeOutputFormats.Get "markdown" }}
-    <a href="{{ .RelPermalink }}" class="td-page-meta__markdown"><i class="fa-brands fa-markdown fa-fw"></i> {{ T "post_view_markdown" }}</a>
+    <a href="{{ .RelPermalink }}" class="td-page-meta__markdown"><i class="fa-brands fa-markdown"></i> {{ T "post_view_markdown" }}</a>
   {{- end }}
   {{- with $viewURL }}
-    <a href="{{ . }}" class="td-page-meta--view td-page-meta__view" target="_blank" rel="noopener"><i class="fa-solid fa-file-lines fa-fw"></i> {{ T "post_view_this" }}</a>
+    <a href="{{ . }}" class="td-page-meta--view td-page-meta__view" target="_blank" rel="noopener"><i class="fa-solid fa-file-lines"></i> {{ T "post_view_this" }}</a>
   {{- end }}
   {{- with $editURL }}
-    <a href="{{ . }}" class="td-page-meta--edit td-page-meta__edit" target="_blank" rel="noopener"><i class="fa-solid fa-pen-to-square fa-fw"></i> {{ T "post_edit_this" }}</a>
+    <a href="{{ . }}" class="td-page-meta--edit td-page-meta__edit" target="_blank" rel="noopener"><i class="fa-solid fa-pen-to-square"></i> {{ T "post_edit_this" }}</a>
   {{- end }}
   {{- with $newPageURL }}
-    <a href="{{ . | safeURL }}" class="td-page-meta--child td-page-meta__child" target="_blank" rel="noopener"><i class="fa-solid fa-pen-to-square fa-fw"></i> {{ T "post_create_child_page" }}</a>
+    <a href="{{ . | safeURL }}" class="td-page-meta--child td-page-meta__child" target="_blank" rel="noopener"><i class="fa-solid fa-pen-to-square"></i> {{ T "post_create_child_page" }}</a>
   {{- end }}
   {{- with $issueRepository }}
     {{- $issuesURL := printf "%s?%s" (urls.JoinPath . "issues/new") (querify "title" $.Title) -}}
-    <a href="{{ $issuesURL | safeURL }}" class="td-page-meta--issue td-page-meta__issue" target="_blank" rel="noopener"><i class="fa-solid fa-list-check fa-fw"></i> {{ T "post_create_issue" }}</a>
+    <a href="{{ $issuesURL | safeURL }}" class="td-page-meta--issue td-page-meta__issue" target="_blank" rel="noopener"><i class="fa-solid fa-list-check"></i> {{ T "post_create_issue" }}</a>
   {{- end }}
   {{- with .Param "github_project_repo" }}
     {{- $projectIssueURL := urls.JoinPath . "issues/new" -}}
-    <a href="{{ $projectIssueURL }}" class="td-page-meta--project td-page-meta__project-issue" target="_blank" rel="noopener"><i class="fa-solid fa-list-check fa-fw"></i> {{ T "post_create_project_issue" }}</a>
+    <a href="{{ $projectIssueURL }}" class="td-page-meta--project td-page-meta__project-issue" target="_blank" rel="noopener"><i class="fa-solid fa-list-check"></i> {{ T "post_create_project_issue" }}</a>
   {{- end }}
   {{- with .CurrentSection.AlternativeOutputFormats.Get "print" }}
-    <a id="print" href="{{ .RelPermalink }}"><i class="fa-solid fa-print fa-fw"></i> {{ T "print_entire_section" }}</a>
+    <a id="print" href="{{ .RelPermalink }}"><i class="fa-solid fa-print"></i> {{ T "print_entire_section" }}</a>
   {{- end }}
   </div>
 {{- end }}

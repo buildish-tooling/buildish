@@ -14,6 +14,9 @@
  * limitations under the License.
  */
 
+// Font Awesome 7 is module-based; Docsy exposes its Sass API as `fa`.
+@use 'td/support/fa';
+
 .td-home .td-main {
   padding-top: 1.5rem;
   padding-bottom: 2rem;
@@ -450,11 +453,11 @@ html[data-bs-theme='dark'] .td-sidebar .td-sidebar-nav-active-item {
 
 .td-sidebar__search-toggle::before {
   font: var(--fa-font-solid);
-  content: fa-content($fa-var-search);
+  content: fa.fa-content(fa.$var-search);
 }
 
 .td-sidebar__search-toggle[aria-expanded='true']::before {
-  content: fa-content($fa-var-xmark);
+  content: fa.fa-content(fa.$var-xmark);
   font-size: 1.1rem;
 }
 
