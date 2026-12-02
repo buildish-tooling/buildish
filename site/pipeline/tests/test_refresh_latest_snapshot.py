@@ -196,6 +196,28 @@ class RefreshLatestSnapshotTest(unittest.TestCase):
             )
             self.assertEqual(str(venv_path.resolve()), run_mock.call_args_list[1].kwargs["env"]["UV_PROJECT_ENVIRONMENT"])
 
+    def test_prepare_consumer_environment_defaults_venv_outside_site_tree(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            workspace = Path(temp_dir)
+            consumer_root = workspace / "buildish" / "site" / "pipeline"
+            snapshot_root = workspace / "buildish-site-pipeline" / "dist" / "snapshots"
+            wheel_name = "buildish_site_pipeline-0.1.0.devfixture+gtest-py3-none-any.whl"
+            wheel_path = snapshot_root / wheel_name
+            wheel_path.parent.mkdir(parents=True, exist_ok=True)
+            wheel_path.write_bytes(b"fixture wheel")
+            manifest_path = self.write_manifest(snapshot_root, wheel_name)
+            self.write_fixture_consumer(consumer_root)
+
+            result = refresh_latest_snapshot.prepare_consumer_environment(
+                consumer_root,
+                manifest_path=manifest_path,
+            )
+
+            self.assertEqual(
+                (workspace / "buildish" / "build" / "site-pipeline-venv").resolve(),
+                result.venv_path,
+            )
+
     def test_prepare_consumer_environment_skips_sync_when_stamp_is_current(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             workspace = Path(temp_dir)

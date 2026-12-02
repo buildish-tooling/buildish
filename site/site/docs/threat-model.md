@@ -187,7 +187,7 @@ Operating system and runtime assumptions:
 
 - Local checks assume a POSIX-like shell environment with GNU-compatible common
   tools unless a Make target explicitly delegates into a container. (inferred)
-- Site Python helper code assumes Python 3.13 through the consumer
+- Site Python helper code assumes Python 3.15 through the consumer
   `pyproject.toml`. (documented)
 - Site rendering assumes Hugo extended 0.160.1 or newer through `site/hugo.yaml`.
   (documented)

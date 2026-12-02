@@ -238,7 +238,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--venv-path",
-        help="Managed virtual-environment path. Defaults to <consumer-root>/.venv.",
+        help="Managed virtual-environment path. Defaults to <repo-root>/build/site-pipeline-venv.",
     )
     parser.add_argument(
         "--uv-executable",
@@ -407,7 +407,14 @@ def _consumer_environment_needs_sync(consumer_root: Path, venv_path: Path) -> bo
 
 
 def _resolve_venv_path(consumer_root: Path, venv_path: Path | None) -> Path:
-    return (consumer_root / ".venv" if venv_path is None else venv_path).resolve()
+    return (_default_venv_path(consumer_root) if venv_path is None else venv_path).resolve()
+
+
+def _default_venv_path(consumer_root: Path) -> Path:
+    # Keep the venv outside site/: its interpreter symlinks point outside the
+    # tree, and Hugo refuses to run Node tools while such links are in the
+    # paths Node may read.
+    return consumer_root.parents[1] / "build" / "site-pipeline-venv"
 
 
 def _venv_bin_dir(venv_path: Path) -> Path:
