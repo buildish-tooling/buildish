@@ -76,16 +76,22 @@ params:
   plantuml:
     # Disabled for now because it loads external JavaScript.
     enable: false
-  markmap:
-    # Disabled for now because it loads external JavaScript.
-    enable: false
+  docsy:
+    plugins:
+      # Disabled because Docsy loads Mermaid from a CDN. Pages with Mermaid
+      # blocks use the vendored copy via layouts/partials/hooks/body-end.html.
+      mermaid:
+        enable: false
+      # Disabled because it loads external JavaScript.
+      markmap:
+        enable: false
 
 module:
   proxy: "https://proxy.golang.org,direct"
   hugoVersion:
     min: 0.160.1
   imports:
-    - path: github.com/google/docsy/theme
+    - path: github.com/docsy/docsy/theme
       disable: false
   mounts:
     # These mounts assemble Hugo's virtual filesystem from two sources:

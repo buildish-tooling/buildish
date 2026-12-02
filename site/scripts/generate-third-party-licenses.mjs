@@ -26,8 +26,8 @@ const DISTRIBUTED_NODE_ROOTS = [
   'lunr',
   'mermaid',
 ];
-const REVIEWED_DOCSY_MODULE = 'github.com/google/docsy/theme';
-const REVIEWED_DOCSY_VERSION = 'v0.16.0';
+const REVIEWED_DOCSY_MODULE = 'github.com/docsy/docsy/theme';
+const REVIEWED_DOCSY_VERSION = 'v0.18.1';
 
 function parseArguments(argv) {
   const result = {};
@@ -121,7 +121,7 @@ function collectNodePackages(nodeModulesDirectory) {
 function readDocsyVersion(goModPath) {
   const goMod = fs.readFileSync(goModPath, 'utf8');
   const match = goMod.match(
-    /^\s*(github\.com\/google\/docsy(?:\/theme)?)\s+(v\S+)(?:\s+\/\/.*)?$/mu,
+    /^\s*(github\.com\/(?:google|docsy)\/docsy(?:\/theme)?)\s+(v\S+)(?:\s+\/\/.*)?$/mu,
   );
   if (!match) {
     throw new Error(`Could not find the Docsy module version in ${goModPath}`);

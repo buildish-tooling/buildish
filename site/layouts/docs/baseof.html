@@ -22,6 +22,7 @@ limitations under the License.
     {{ partial "head.html" . }}
   </head>
   <body class="td-{{ .Kind }}{{ with .Page.Params.body_class }} {{ . }}{{ end }}{{ if $isLandingPage }} buildish-docs-landing-page{{ end }}{{ if $isComponentLanding }} buildish-component-landing-page{{ end }}">
+    {{ partial "llms-directive.html" . -}}
     <header>
       {{ partial "navbar.html" . }}
     </header>

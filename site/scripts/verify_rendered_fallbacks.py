@@ -93,7 +93,7 @@ THIRD_PARTY_LICENSE_ROOTS = (
     "jquery",
     "lunr",
     "mermaid",
-    "github.com/google/docsy/theme",
+    "github.com/docsy/docsy/theme",
 )
 
 

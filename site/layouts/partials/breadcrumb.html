@@ -27,8 +27,8 @@ context.
 {{ with .Parent -}}
   {{ $isSingle = .IsHome -}}
 {{ end -}}
-<nav aria-label="breadcrumb" class="td-breadcrumbs{{ if $isSingle }} td-breadcrumbs__single{{ end }}">
-  <ol class="breadcrumb">
+<nav aria-label="breadcrumb" class="td-breadcrumbs{{ if $isSingle }} td-breadcrumbs--single{{ end }}">
+  <ol class="td-breadcrumbs__list">
     {{- template "buildish-breadcrumbnav" (dict "p1" . "p2" . "isComponentPage" $isComponentPage) -}}
   </ol>
 </nav>
@@ -44,7 +44,7 @@ context.
   {{ $skipComponents := and .isComponentPage (eq .p1.RelPermalink ("/components/" | relURL)) -}}
   {{ if not $skipComponents -}}
     {{ $isActive := eq .p1 .p2 -}}
-    <li class="breadcrumb-item{{ if $isActive }} active{{ end }}"{{ if $isActive }} aria-current="page"{{ end }}>
+    <li class="td-breadcrumbs__item"{{ if $isActive }} aria-current="page"{{ end }}>
       {{ if $isActive -}}
         {{ partial "buildish-resolved-title.html" (dict "page" .p1 "preferLinkTitle" true) -}}
       {{ else -}}
