@@ -64,8 +64,8 @@ From `buildish/`, run the repository gate:
 make check
 ```
 
-The host-tool workflow uses `uv`, Hugo Extended, and the Node version selected
-by `site/.nvmrc`. To preview the assembled site locally, run:
+The host-tool workflow uses `uv`, Hugo, Dart Sass (`sass` on `PATH`), and the
+Node version selected by `site/.nvmrc`. To preview the assembled site locally, run:
 
 ```shell
 make serve-local

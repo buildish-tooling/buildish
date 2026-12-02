@@ -106,18 +106,25 @@ runs:
         python-version: '3.13'
         enable-cache: false
 
-    - name: Set up Hugo Extended
+    - name: Set up Hugo and Dart Sass
       if: inputs.native == 'true'
       shell: bash
+      # Hugo runs the `sass` executable from PATH to compile Docsy's SCSS. The
+      # steps that run Hugo prepend both directories to PATH themselves.
       run: |
         containerfile=buildish/tools/site-build-image/Containerfile
         hugo_version="$(awk -F= '$1 == "ARG HUGO_VERSION" {print $2}' "$containerfile")"
         hugo_sha="$(awk -F= '$1 == "ARG HUGO_SHA256_AMD64" {print $2}' "$containerfile")"
+        sass_version="$(awk -F= '$1 == "ARG DART_SASS_VERSION" {print $2}' "$containerfile")"
+        sass_sha="$(awk -F= '$1 == "ARG DART_SASS_SHA256_AMD64" {print $2}' "$containerfile")"
         hugo_dir="$RUNNER_TEMP/buildish-hugo"
         mkdir -p "$hugo_dir"
-        curl -fsSLo "$hugo_dir/hugo.tar.gz" "https://github.com/gohugoio/hugo/releases/download/v${hugo_version}/hugo_extended_${hugo_version}_linux-amd64.tar.gz"
+        curl -fsSLo "$hugo_dir/hugo.tar.gz" "https://github.com/gohugoio/hugo/releases/download/v${hugo_version}/hugo_${hugo_version}_linux-amd64.tar.gz"
         echo "$hugo_sha  $hugo_dir/hugo.tar.gz" | sha256sum -c -
         tar -xzf "$hugo_dir/hugo.tar.gz" -C "$hugo_dir" hugo
+        curl -fsSLo "$hugo_dir/dart-sass.tar.gz" "https://github.com/sass/dart-sass/releases/download/${sass_version}/dart-sass-${sass_version}-linux-x64.tar.gz"
+        echo "$sass_sha  $hugo_dir/dart-sass.tar.gz" | sha256sum -c -
+        tar -xzf "$hugo_dir/dart-sass.tar.gz" -C "$hugo_dir"
 
     - name: Build site with .nvmrc Node version
       if: inputs.native == 'true'
@@ -130,7 +137,7 @@ runs:
         uv sync --project buildish-site-pipeline --locked --no-dev
         npm ci --ignore-scripts --prefix buildish/site
         make -C buildish/site SITE_PIPELINE_PROFILE=publication site-check-local
-        make -C buildish/site SITE_PIPELINE_PROFILE=publication HUGO="$RUNNER_TEMP/buildish-hugo/hugo" build-local
+        PATH="$RUNNER_TEMP/buildish-hugo/dart-sass:$PATH" make -C buildish/site SITE_PIPELINE_PROFILE=publication HUGO="$RUNNER_TEMP/buildish-hugo/hugo" build-local
         make -C buildish/site rendered-fallback-check
 
     - name: Run site tests
@@ -140,10 +147,11 @@ runs:
         NVM_DIR: ${{ runner.temp }}/buildish-no-nvm
       # The site tests run against a local site-pipeline snapshot wheel, so
       # publish one from the checked-out site-pipeline first. Hugo is put on
-      # PATH so the Hugo-dependent integration tests are not skipped.
+      # PATH, with Dart Sass, so the Hugo-dependent integration tests are not
+      # skipped.
       run: |
         make -C buildish-site-pipeline publish-snapshot-local
-        PATH="$RUNNER_TEMP/buildish-hugo:$PATH" make -C buildish/site test integration-test
+        PATH="$RUNNER_TEMP/buildish-hugo:$RUNNER_TEMP/buildish-hugo/dart-sass:$PATH" make -C buildish/site test integration-test
 
     - name: Build site in container
       if: inputs.native != 'true'

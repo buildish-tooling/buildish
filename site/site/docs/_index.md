@@ -53,8 +53,8 @@ From `site/`:
 - `make stage` / `make stage-local` — refresh only `site/.stage/` and `site/.preview/`
 - `make check` — run clean, tests, and `build-local`
 
-Host-tool workflows expect `uv`, Hugo extended, and Node via `nvm` using
-`.nvmrc`.
+Host-tool workflows expect `uv`, Hugo, Dart Sass (`sass` on `PATH`), and Node
+via `nvm` using `.nvmrc`.
 
 ## Containerized Buildish workflow
 
