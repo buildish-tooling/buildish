@@ -71,32 +71,6 @@ jobs:
       - name: RAT check
         run: tools/rat/rat-check.sh
 
-  site-verify:
-    name: Site verification
-    needs: changes
-    ## Temporarily disabled
-    if: false
-    #if: needs.changes.outputs.site_verify == 'true'
-    runs-on: ubuntu-26.04
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Check out buildish-site-pipeline repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: ${{ github.repository_owner }}/buildish-site-pipeline
-          path: buildish-site-pipeline
-          persist-credentials: false
-
-      - name: Run site verification in the reproducible build container
-        timeout-minutes: 6
-        env:
-          SITE_PIPELINE_REPO_ROOT: ${{ github.workspace }}/buildish-site-pipeline
-        run: bash .github/scripts/ci-site-verify.sh
-
   site-build:
     name: Aggregate site build
     needs: changes
@@ -137,9 +111,7 @@ jobs:
   container-image:
     name: Site builder image
     needs: changes
-    ## Temporarily disabled
-    if: false
-    #if: (github.event_name == 'pull_request' || github.repository_owner != 'buildish-tooling') && needs.changes.outputs.site_build_image == 'true'
+    if: (github.event_name == 'pull_request' || github.repository_owner != 'buildish-tooling') && needs.changes.outputs.site_build_image == 'true'
     runs-on: ubuntu-26.04
     permissions:
       contents: read
@@ -334,7 +306,6 @@ jobs:
     needs:
       - changes
       - rat
-      - site-verify
       - site-build
       - site-build-native
       - container-image
@@ -346,7 +317,6 @@ jobs:
         env:
           CHANGES_RESULT: ${{ needs.changes.result }}
           RAT_RESULT: ${{ needs.rat.result }}
-          SITE_VERIFY_RESULT: ${{ needs.site-verify.result }}
           SITE_BUILD_RESULT: ${{ needs.site-build.result }}
           SITE_BUILD_NATIVE_RESULT: ${{ needs.site-build-native.result }}
           SITE_VERIFY_REQUIRED: ${{ needs.changes.outputs.site_verify }}
@@ -357,7 +327,6 @@ jobs:
           for result in \
             "$CHANGES_RESULT" \
             "$RAT_RESULT" \
-            "$SITE_VERIFY_RESULT" \
             "$SITE_BUILD_RESULT" \
             "$SITE_BUILD_NATIVE_RESULT" \
             "$CONTAINER_IMAGE_RESULT" \
