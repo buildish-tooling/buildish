@@ -155,4 +155,9 @@ runs:
     - name: Build site in container
       if: inputs.native != 'true'
       shell: bash
+      # In CI, the first rootless Podman run (--userns=keep-id) of the freshly
+      # built images took about 30s before the container started. Docker runs
+      # the same images as the runner user without user-namespace remapping.
+      env:
+        CONTAINER_ENGINE: docker
       run: make -C buildish/site SITE_PIPELINE_PROFILE=publication site-check build
