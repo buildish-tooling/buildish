@@ -83,7 +83,6 @@ params:
 module:
   proxy: "https://proxy.golang.org,direct"
   hugoVersion:
-    extended: true
     min: 0.160.1
   imports:
     - path: github.com/google/docsy/theme

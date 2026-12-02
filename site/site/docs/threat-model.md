@@ -189,8 +189,8 @@ Operating system and runtime assumptions:
   tools unless a Make target explicitly delegates into a container. (inferred)
 - Site Python helper code assumes Python 3.15 through the consumer
   `pyproject.toml`. (documented)
-- Site rendering assumes Hugo extended 0.160.1 or newer through `site/hugo.yaml`.
-  (documented)
+- Site rendering assumes Hugo 0.160.1 or newer through `site/hugo.yaml`, with
+  Dart Sass compiling the theme SCSS. (documented)
 - Node/PostCSS tooling is installed from `site/package-lock.json`/`package.json`
   for renderer assets. (documented)
 - Containerized workflows assume Docker or Podman semantics close enough for the
