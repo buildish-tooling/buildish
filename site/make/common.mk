@@ -29,6 +29,10 @@ WATCH_EVENTS_ROOT ?= build
 WATCH_EVENTS_TEMPLATE ?= $(WATCH_EVENTS_ROOT)/.watch-events.XXXXXX.jsonl
 PORT ?= 8000
 HUGO_SERVER_BIND ?= 127.0.0.1
+# Hugo's file notifications stay on the directories it saw at startup, and
+# each watch cycle publishes site/.stage as a new directory, so the serve
+# workflows poll for changes instead.
+HUGO_SERVER_POLL ?= 700ms
 HELP_TARGETS = $(MAKEFILE_LIST)
 
 DOCSY_ENV = \

@@ -219,7 +219,7 @@ CONTAINER_SERVE_SCRIPT = \
 	$(SITE_PIPELINE) watch --profile '$(SITE_PIPELINE_PROFILE)' --workspace-root $(CONTAINER_SITE_PIPELINE_WORKSPACE_ARG) --catalog $(CONTAINER_SITE_PIPELINE_CATALOG_ARG) $(SITE_PIPELINE_READY_ARGS) --unstable-events-output "$$events_file" $(SITE_PIPELINE_ARGS) & \
 	watch_pid=$$!; \
 	$(WAIT_FOR_WATCH_READY) --events-file "$$events_file" --pid "$$watch_pid" --timeout $(WATCH_READY_TIMEOUT_SECONDS) --failure-hint "$(CONTAINER_SERVE_FAILURE_HINT)"; \
-	$(DOCSY_ENV); $(HUGO) server --source . --config hugo.yaml --baseURL http://127.0.0.1:$(PORT)/ --bind 0.0.0.0 --port $(PORT) --poll 700ms --disableFastRender --noBuildLock --renderToMemory; \
+	$(DOCSY_ENV); $(HUGO) server --source . --config hugo.yaml --baseURL http://127.0.0.1:$(PORT)/ --bind 0.0.0.0 --port $(PORT) --poll $(HUGO_SERVER_POLL) --disableFastRender --noBuildLock --renderToMemory; \
 	printf "==> [container-serve] serve exited\n"
 
 CONTAINER_RENDER_SCRIPT = \
