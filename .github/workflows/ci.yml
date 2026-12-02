@@ -223,7 +223,10 @@ jobs:
     needs:
       - changes
       - required_checks
+    # `!cancelled()` replaces the implicit `success()`, which is false whenever a
+    # PR-only job upstream was skipped, and that is always the case on pushes.
     if: >-
+      !cancelled() &&
       github.repository == 'buildish-tooling/buildish' &&
       github.ref == 'refs/heads/main' &&
       needs.required_checks.result == 'success' &&
