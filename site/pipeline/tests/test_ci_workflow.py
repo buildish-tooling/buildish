@@ -87,3 +87,19 @@ class ReleasedDocsWorkflowTests(unittest.TestCase):
             self.assertIn("SITE_PIPELINE_PROFILE=publication", commands)
             self.assertIn(check_target, commands)
             self.assertIn(build_target, commands)
+
+    def test_native_build_runs_site_tests_against_published_snapshot(self) -> None:
+        action = yaml.safe_load(
+            (SOURCE_REPO_ROOT / ".github/actions/build-site/action.yml").read_text()
+        )
+        commands = "\n".join(
+            step.get("run", "")
+            for step in action["runs"]["steps"]
+            if step.get("if") == "inputs.native == 'true'"
+        )
+        self.assertIn("publish-snapshot-local", commands)
+        self.assertIn("test integration-test", commands)
+        self.assertLess(
+            commands.index("publish-snapshot-local"),
+            commands.index("test integration-test"),
+        )

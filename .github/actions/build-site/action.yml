@@ -133,6 +133,18 @@ runs:
         make -C buildish/site SITE_PIPELINE_PROFILE=publication HUGO="$RUNNER_TEMP/buildish-hugo/hugo" build-local
         make -C buildish/site rendered-fallback-check
 
+    - name: Run site tests
+      if: inputs.native == 'true'
+      shell: bash
+      env:
+        NVM_DIR: ${{ runner.temp }}/buildish-no-nvm
+      # The site tests run against a local site-pipeline snapshot wheel, so
+      # publish one from the checked-out site-pipeline first. Hugo is put on
+      # PATH so the Hugo-dependent integration tests are not skipped.
+      run: |
+        make -C buildish-site-pipeline publish-snapshot-local
+        PATH="$RUNNER_TEMP/buildish-hugo:$PATH" make -C buildish/site test integration-test
+
     - name: Build site in container
       if: inputs.native != 'true'
       shell: bash
