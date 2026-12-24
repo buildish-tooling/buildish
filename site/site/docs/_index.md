@@ -120,6 +120,25 @@ profile. The profile is not inferred from `CI`, environment names, or branch
 names. Existing container images without profile support are rebuilt by the
 normal image compatibility probe.
 
+## Search indexing
+
+Site search and external search engines see one version of each component's docs:
+
+| Pages | Indexed |
+| --- | --- |
+| Component landing pages and other unversioned pages | Yes |
+| Docs of the artifact's `latestStable` release | Yes |
+| Other releases, candidates, and hidden, withdrawn, or tombstoned releases | No |
+| Development docs of a component with a `latestStable` release | No |
+| Development docs of a component without one | Yes |
+
+The policy follows component metadata, so a new release takes over on the next
+site build. Pages that are not indexed stay published and linked, but carry a
+`noindex, follow` robots tag and are omitted from `sitemap.xml` and site search.
+
+Do not add `Disallow` rules to `robots.txt` for these pages: crawlers must be able
+to fetch a page to see its `noindex` tag.
+
 ## Canonical Site Pipeline docs
 
 For pipeline behavior, workspace semantics, and the reusable component contract,

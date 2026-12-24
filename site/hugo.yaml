@@ -109,9 +109,11 @@ module:
     # applying to pipeline-generated pages under the same tree.
     - source: content
       target: content
-    # Pipeline-assembled staged content is the primary content tree.
-    - source: .stage/content
-      target: content
+    # Pipeline-assembled component content. Site Pipeline also stages the
+    # consumer-authored pages below `.stage/content/site` for link validation;
+    # leave those unmounted because the `content` mount above publishes them.
+    - source: .stage/content/components
+      target: content/components
     # Pipeline data files (components.json, routes.json, etc.).
     - source: .stage/data
       target: data

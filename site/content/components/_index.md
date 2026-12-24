@@ -33,5 +33,6 @@ Choose a component based on the job you need to do:
 - **Website** — develop and render the public Buildish site from Site Pipeline's
   staged output.
 
-No component has a published Buildish release yet. Pages under a component's
-`development/` route are explicitly unreleased and may change.
+Components are released independently, and some have not published a release yet.
+Pages under a component's `development/` route are explicitly unreleased and may
+change.

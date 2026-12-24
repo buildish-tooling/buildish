@@ -29,6 +29,6 @@ component implementation and is not itself a build system. Site Pipeline
 assembles validated, renderer-neutral content from the component repositories;
 the Website component renders that content with Hugo and Docsy.
 
-Buildish has not published a release. Development documentation describes
-unreleased behavior, and APIs, configuration, and workflows may change before a
-first release.
+Components are released independently, and some have not published a release yet.
+Development documentation describes unreleased behavior, and its APIs,
+configuration, and workflows may change.

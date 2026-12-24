@@ -1,5 +1,6 @@
 {{- $.Scratch.Add "offline-search-index" slice -}}
 {{- range where .Site.Pages ".Params.exclude_search" "!=" true -}}
+{{- if partial "buildish-page-indexable.html" . -}}
 {{- $.Scratch.Add
     "offline-search-index"
     (dict
@@ -12,5 +13,6 @@
         "excerpt" ((.Description | default .Plain) | htmlUnescape | truncate (.Site.Params.offlineSearchSummaryLength | default 70) | htmlUnescape)
     )
 -}}
+{{- end -}}
 {{- end -}}
 {{- $.Scratch.Get "offline-search-index" | jsonify -}}

@@ -13,7 +13,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 title: Buildish
-description: Independent, pre-release tools for build engineering, CI, documentation, and releases.
+description: Independent tools for build engineering, CI, documentation, and releases.
 trademark_attribution: Apache Maven™ and Maven™ are trademarks of The Apache Software Foundation. Gradle® is a registered trademark of Gradle, Inc.
 ---
 
@@ -22,7 +22,8 @@ and project contributors. Its components cover shared Gradle and Maven caches,
 Gradle Wrapper bootstrapping without a checked-in JAR, multi-repository
 documentation assembly, release automation, and the Buildish website.
 
-No Buildish release has been published. Component `development/` documentation
-describes unreleased behavior, and interfaces may change. Browse the
+Each component is released independently. Component pages show the available
+releases; `development/` documentation describes unreleased behavior that may
+change. Browse the
 [components](/components/) to choose a tool, or visit the
 [community](/community/) to contribute.

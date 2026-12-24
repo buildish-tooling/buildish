@@ -27,9 +27,10 @@ component catalog, the Buildish Website renderer, and the integration that
 publishes [buildish.org](https://buildish.org/). Component implementations live
 in their own repositories.
 
-> **Project status:** Buildish has not published a release. Documentation under
-> a component's `development/` route describes unreleased behavior, and APIs,
-> configuration, and workflows may change.
+> **Project status:** Components are released independently, and some have not
+> published a release yet. Documentation under a component's `development/` route
+> describes unreleased behavior, and its APIs, configuration, and workflows may
+> change.
 
 ## Components
 

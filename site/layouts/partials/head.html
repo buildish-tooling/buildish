@@ -16,7 +16,8 @@ limitations under the License.
 {{/*
 Docsy head override for Buildish.
 
-Adds Buildish title/description fallback handling, redirect metadata, favicons,
+Adds Buildish title/description fallback handling, redirect metadata, search
+indexing directives, favicons,
 embedded social metadata, and the dark theme bootstrap before Docsy assets load.
 */}}
 
@@ -35,7 +36,7 @@ embedded social metadata, and the dark theme bootstrap before Docsy assets load.
 {{ if $redirectTarget -}}
 <meta name="robots" content="noindex, follow">
 {{ else if and hugo.IsProduction (ne $outputFormat "print") -}}
-<meta name="robots" content="index, follow">
+<meta name="robots" content="{{ if partial "buildish-page-indexable.html" . }}index{{ else }}noindex{{ end }}, follow">
 {{ else -}}
 <meta name="robots" content="noindex, nofollow">
 {{ end -}}

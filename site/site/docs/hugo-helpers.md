@@ -362,6 +362,12 @@ normally do not call them directly.
 These partials are called by page layouts or by other partials. They are not
 intended for direct use from authored Markdown.
 
+### `buildish-page-indexable.html`
+
+Returns whether a page belongs in search results. The robots meta tag,
+`sitemap.xml`, and the site search index all use it. See
+[Search indexing](../#search-indexing) for the policy.
+
 ### `buildish-pipeline-icon.html`
 
 Renders the inline SVG Buildish icon. Used by the navbar and other branded

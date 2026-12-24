@@ -1,0 +1,62 @@
+{{/*
+Copyright 2026 The Buildish Authors
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+*/}}
+{{/*
+Layout-only: return whether a page belongs in search results.
+
+This is the single indexing policy for the robots meta tag, sitemap.xml, and the
+site search index. Unversioned pages are indexable. Release docs are indexable
+only for the artifact's latest stable release. Development docs are indexable
+only while the component has no latest stable release. Redirects, candidates, and
+hidden, withdrawn, or tombstoned releases are never indexable.
+*/}}
+{{- $component := dict -}}
+{{- $page := dict -}}
+{{- with .Params.pipeline -}}
+  {{- with index . "component" }}{{ $component = . }}{{ end -}}
+  {{- with index . "page" }}{{ $page = . }}{{ end -}}
+{{- end -}}
+{{- $version := dict -}}
+{{- with index $page "version" }}{{ $version = . }}{{ end -}}
+{{- $kind := index $version "kind" | default "" -}}
+
+{{- $indexable := true -}}
+{{- if .Params.redirect_url -}}
+  {{- $indexable = false -}}
+{{- else if $kind -}}
+  {{- $hasLatestStable := false -}}
+  {{- $isLatestStable := false -}}
+  {{- range $artifact := index $component "artifacts" -}}
+    {{- with index $artifact "latestStable" -}}
+      {{- $hasLatestStable = true -}}
+      {{- if and
+        (eq (index $artifact "key") (index $page "artifactKey"))
+        (eq (printf "%v" .) (printf "%v" (index $version "label")))
+      -}}
+        {{- $isLatestStable = true -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if eq $kind "development" -}}
+    {{- $indexable = not $hasLatestStable -}}
+  {{- else if eq $kind "released" -}}
+    {{- /* publicationState is optional: block known states, do not require "published". */ -}}
+    {{- $blocked := in (slice "hidden" "withdrawn" "tombstoned") (index $version "publicationState") -}}
+    {{- $indexable = and $isLatestStable (not $blocked) -}}
+  {{- else -}}
+    {{- $indexable = false -}}
+  {{- end -}}
+{{- end -}}
+{{- return $indexable -}}
