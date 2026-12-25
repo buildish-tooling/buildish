@@ -1,0 +1,77 @@
+##
+## Copyright 2026 The Buildish Authors
+##
+## Licensed under the Apache License, Version 2.0 (the "License");
+## you may not use this file except in compliance with the License.
+## You may obtain a copy of the License at
+##
+## http://www.apache.org/licenses/LICENSE-2.0
+##
+## Unless required by applicable law or agreed to in writing, software
+## distributed under the License is distributed on an "AS IS" BASIS,
+## WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+## See the License for the specific language governing permissions and
+## limitations under the License.
+
+name: Site source check
+
+# Publishes the site when a component repository changed. The component
+# repositories can't trigger this repository without a stored token, so this
+# workflow looks for changes itself.
+
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: site-source-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Look for component changes
+    if: github.repository == 'buildish-tooling/buildish' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.sources.outputs.changed }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Restore the last published state
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: site-sources.txt
+          key: site-sources-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: site-sources-
+
+      - name: Compare component branches with the last published state
+        id: sources
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/site-sources-changed.sh site-sources.txt
+
+      - name: Remember the new state
+        if: steps.sources.outputs.changed == 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: site-sources.txt
+          key: site-sources-${{ github.run_id }}-${{ github.run_attempt }}
+
+  publish:
+    name: Publish aggregate site
+    needs: check
+    if: needs.check.outputs.changed == 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: $/.github/workflows/site-publish.yml

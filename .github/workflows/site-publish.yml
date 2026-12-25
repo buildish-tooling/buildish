@@ -34,12 +34,12 @@ jobs:
       contents: read
       pages: read
     # Push publishing reaches this reusable workflow only after the canonical CI
-    # required-check job succeeds. Manual dispatch remains a main-only operator
-    # override.
+    # required-check job succeeds. Scheduled publishing comes from
+    # site-source-check.yml. Manual dispatch remains a main-only operator override.
     if: >-
       github.repository == 'buildish-tooling/buildish' &&
       github.ref == 'refs/heads/main' &&
-      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+      contains(fromJSON('["push", "schedule", "workflow_dispatch"]'), github.event_name)
     steps:
       - name: Check out aggregate repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
