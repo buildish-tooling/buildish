@@ -13,9 +13,12 @@
 # limitations under the License.
 
 import os
+import re
 import shutil
 import subprocess
+import tempfile
 import unittest
+from pathlib import Path
 
 import yaml
 from test_support import SOURCE_REPO_ROOT
@@ -103,3 +106,71 @@ class ReleasedDocsWorkflowTests(unittest.TestCase):
             commands.index("publish-snapshot-local"),
             commands.index("test integration-test"),
         )
+
+
+class SiteSourceCheckTests(unittest.TestCase):
+    def test_checks_every_component_branch_the_site_build_uses(self) -> None:
+        action = yaml.safe_load(
+            (SOURCE_REPO_ROOT / ".github/actions/build-site/action.yml").read_text()
+        )
+        built = {
+            (step["with"]["repository"], step["with"].get("ref", "main"))
+            for step in action["runs"]["steps"]
+            if step.get("uses", "").startswith("actions/checkout@")
+        }
+        script = (SOURCE_REPO_ROOT / ".github/scripts/site-sources-changed.sh").read_text()
+        checked = {
+            (f"buildish-tooling/{repository}", branch)
+            for repository, branch in re.findall(r'^  "(\S+) (\S+)"$', script, re.MULTILINE)
+        }
+        self.assertEqual(built, checked)
+
+    def run_check(self, state: Path, *, sha: str, checks: str) -> subprocess.CompletedProcess[str]:
+        """Run the script with stand-ins for git and gh; every branch is at the same commit."""
+        bash = shutil.which("bash")
+        if bash is None:
+            self.skipTest("bash is required to exercise the source check")
+        commands = state.parent / "bin"
+        commands.mkdir(exist_ok=True)
+        for name, body in (("git", f"printf '%s\\tref\\n' {sha}"), ("gh", checks)):
+            command = commands / name
+            command.write_text(f"#!{bash}\n{body}\n")
+            command.chmod(0o755)
+        env = os.environ | {"PATH": f"{commands}{os.pathsep}{os.environ['PATH']}"}
+        env.pop("GITHUB_OUTPUT", None)
+        script = SOURCE_REPO_ROOT / ".github/scripts/site-sources-changed.sh"
+        return subprocess.run(  # noqa: S603 - execute the checked-in script with fixed test inputs
+            [bash, str(script), str(state)], env=env, capture_output=True, text=True, check=False
+        )
+
+    def test_publishes_new_commits_once(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            state = Path(directory) / "state.txt"
+            for sha, expected in (("one", "true"), ("one", "false"), ("two", "true")):
+                result = self.run_check(state, sha=sha, checks="echo true")
+                self.assertEqual(0, result.returncode, result.stderr)
+                self.assertIn(f"changed={expected}", result.stdout)
+
+    def test_new_main_commit_waits_for_required_checks(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            state = Path(directory) / "state.txt"
+            self.run_check(state, sha="one", checks="echo true")
+            # Only the `main` branches get a new commit; its checks have not succeeded yet.
+            published = state.read_text()
+            state.write_text(
+                "".join(
+                    line.replace(" one", " two") if " versioned-docs " in line else line
+                    for line in published.splitlines(keepends=True)
+                )
+            )
+            before = state.read_text()
+            result = self.run_check(state, sha="two", checks="echo false")
+            self.assertEqual(0, result.returncode, result.stderr)
+            self.assertIn("changed=false", result.stdout)
+            self.assertEqual(before, state.read_text())
+
+    def test_unreadable_check_results_fail_the_run(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            state = Path(directory) / "state.txt"
+            self.assertNotEqual(0, self.run_check(state, sha="one", checks="exit 1").returncode)
+            self.assertFalse(state.exists())
